@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ucapan — Kamu harus mau selamanya sama aku</title>
+  <style>
+    :root{
+      --bg1:#ff9a9e; --bg2:#fad0c4; --accent:#ff3766;
+    }
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      overflow:hidden;padding:24px;
+    }
+    .card{
+      width:100%;max-width:620px;background:rgba(255,255,255,0.9);
+      border-radius:18px;padding:34px 28px;box-shadow:0 10px 30px rgba(0,0,0,0.12);
+      text-align:center;position:relative
+    }
+    h1{margin:0 0 8px;font-size:24px;color:#333}
+    p.lead{margin:0 0 22px;color:#555;font-size:18px}
+
+    .message{
+      display:inline-block;padding:14px 20px;border-radius:12px;background:linear-gradient(90deg,#fff,#fff0);
+      box-shadow:inset 0 -6px 18px rgba(255,55,102,0.06);
+      font-weight:600;color:var(--accent);font-size:20px;margin-bottom:18px
+    }
+
+    .buttons{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:8px}
+    button{
+      padding:12px 20px;border-radius:10px;border:0;font-weight:700;font-size:16px;cursor:pointer;
+      transition:transform .14s ease, box-shadow .14s ease;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    }
+    button:active{transform:translateY(2px)}
+
+    .btn-yes{background:linear-gradient(90deg,var(--accent),#ff7aa0);color:white}
+    .btn-no{background:#f1f1f1;color:#888}
+    .btn-no[disabled],.btn-no[aria-disabled="true"]{opacity:0.6;cursor:not-allowed}
+
+    /* small confetti / hearts container */
+    .floaters{position:absolute;inset:0;pointer-events:none}
+
+    @keyframes floatUp{
+      0%{opacity:0;transform:translateY(20px) scale(.8)}
+      10%{opacity:1}
+      100%{opacity:0;transform:translateY(-180px) scale(1.1)}
+    }
+    .heart{
+      position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);
+      font-size:22px;opacity:0;will-change:transform,opacity
+    }
+
+    /* playful footer */
+    .hint{margin-top:16px;color:#666;font-size:13px}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.36);opacity:0;pointer-events:none;transition:opacity .18s}
+    .modal.show{opacity:1;pointer-events:auto}
+    .modal-card{background:white;padding:22px;border-radius:12px;max-width:420px;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,0.18)}
+    .big-heart{font-size:48px;margin:8px 0}
+  </style>
+</head>
+<body>
+  <div class="card" role="region" aria-label="Pesan cinta interaktif">
+    <h1>Pesan untukmu</h1>
+    <p class="lead">Bacalah dengan hati. Pilih jawabanmu:</p>
+
+    <div class="message">Kamu harus mau selamanya sama aku</div>
+
+    <div class="buttons" aria-hidden="false">
+      <button class="btn-yes" id="btnYes" type="button">Iya ❤️</button>
+      <button class="btn-no" id="btnNo" type="button" disabled aria-disabled="true">Tidak / Gabisa ❌</button>
+    </div>
+
+    <div class="hint">(Coba klik tombol <strong>Iya</strong> — yang satunya memang tidak bisa diklik 😉)</div>
+
+    <div class="floaters" id="floaters"></div>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+      <div class="big-heart">💖</div>
+      <h2>Yay! Terima kasih ❤️</h2>
+      <p>Kamu memilih <strong>Iya</strong>. Aku senang banget! ✨</p>
+      <div style="margin-top:14px"><button id="closeModal" style="padding:10px 14px;border-radius:8px;border:0;background:#ff6b91;color:white;font-weight:700;cursor:pointer">Tutup</button></div>
+    </div>
+  </div>
+
+  <script>
+    const btnYes = document.getElementById('btnYes');
+    const floaters = document.getElementById('floaters');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+
+    function emitHearts(count=12){
+      for(let i=0;i<count;i++){
+        const el = document.createElement('div');
+        el.className='heart';
+        el.textContent = '💘';
+        // random position and delay
+        const x = Math.random()*100; // percent
+        const left = Math.min(95, Math.max(5, x));
+        el.style.left = left + '%';
+        el.style.top = (60 + Math.random()*20) + '%';
+        const delay = (Math.random()*0.6).toFixed(2) + 's';
+        const dur = (1.6 + Math.random()*0.9).toFixed(2) + 's';
+        el.style.animation = `floatUp ${dur} ${delay} cubic-bezier(.2,.9,.3,1)`;
+        el.style.fontSize = (14 + Math.random()*22) + 'px';
+        floaters.appendChild(el);
+        // remove after animation
+        setTimeout(()=> el.remove(), (parseFloat(dur)+parseFloat(delay))*1000 + 200);
+      }
+    }
+
+    btnYes.addEventListener('click', ()=>{
+      emitHearts(18);
+      // show modal
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden','false');
+    });
+
+    closeModal.addEventListener('click', ()=>{
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden','true');
+    });
+
+    // close modal when clicking outside
+    modal.addEventListener('click', (e)=>{
+      if(e.target === modal){
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden','true');
+      }
+    });
+
+    // Make sure the "No" button is intentionally not clickable (for fun):
+    const btnNo = document.getElementById('btnNo');
+    // keep it disabled and announce to screen readers
+    btnNo.addEventListener('click', (e)=>{
+      e.preventDefault();
+    });
+
+    // small accessibility: pressing Enter on "Iya" triggers
+    btnYes.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        btnYes.click();
+      }
+    });
+  </script>
+</body>
+</html>
